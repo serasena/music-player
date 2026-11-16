@@ -11,6 +11,8 @@
       href="https://fonts.googleapis.com/css2?family=Lato&family=Roboto+Mono&display=swap"
       rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=play_arrow,skip_previous,skip_next,pause,repeat,repeat_one,shuffle" />
     <title>
       Serasena's Songs
     </title>
@@ -43,32 +45,29 @@
             </div>
             <div class="player-buttons">
               <button id="previous" class="previous" aria-label="Previous">
-                <svg width="24" height="19" viewBox="0 0 24 19" fill="none"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <path d="M23.2248 0L7.03964 9.5L23.2248 19L23.2248 0Z" />
-                  <rect width="4.63633" height="18.5453"
-                    transform="matrix(-1 0 0 1 4.63633 0)" />
-                </svg>
+                <span class="material-symbols-outlined">
+                  skip_previous
+                </span>
               </button>
               <button id="play" class="play" aria-label="Play">
-                <svg width="17" height="19" viewBox="0 0 17 19" fill="none"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <path d="M0 0L16.1852 9.5L1.88952e-07 19L0 0Z" />
-                </svg>
-              </button>
-              <button id="pause" class="pause" aria-label="Pause">
-                <svg width="17" height="19" viewBox="0 0 17 19" fill="none"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <path d="M0 6.54013e-07H4.75V19H0V6.54013e-07Z" />
-                  <path d="M11.4 0H16.15V19H11.4V0Z" />
-                </svg>
+                <span class="material-symbols-outlined">
+                  play_arrow
+                </span>
               </button>
               <button id="next" class="next" aria-label="Next">
-                <svg width="24" height="19" viewBox="0 0 24 19" fill="none"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <path d="M0 0L16.1852 9.5L1.88952e-07 19L0 0Z" />
-                  <rect x="18.5885" width="4.63633" height="18.5453" />
-                </svg>
+                <span class="material-symbols-outlined">
+                  skip_next
+                </span>
+              </button>
+              <button id="repeat" class="repeat" aria-label="Repeat">
+                <span class="material-symbols-outlined">
+                  repeat
+                </span>
+              </button>
+              <button id="shuffle" class="shuffle" aria-label="Repeat">
+                <span class="material-symbols-outlined">
+                  shuffle
+                </span>
               </button>
             </div>
           </div>

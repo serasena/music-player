@@ -1,8 +1,10 @@
-const playlistSongs = document.getElementById("playlist-songs");
 const playButton = document.getElementById("play");
-const pauseButton = document.getElementById("pause");
 const nextButton = document.getElementById("next");
 const previousButton = document.getElementById("previous");
+const repeatBtn = document.getElementById("repeat");
+const shuffleBtn = document.getElementById("shuffle");
+
+const playlistSongs = document.getElementById("playlist-songs");
 const playingSong = document.getElementById("player-song-title");
 const songArtist = document.getElementById("player-song-artist");
 const allSongs = [
@@ -175,15 +177,21 @@ const allSongs = [
   },
 ];
 
-loadSongs();
-
 const audio = new Audio();
 
 const userData = {
   songs: allSongs,
+  shuffledOrder: suffleSongs(allSongs),
   currentSong: null,
   songCurrentTime: 0,
+  paused: false,
+  repeat: 0,
+  shuffle: false
 };
+
+const getCurrentPlaylist = () => userData.shuffle ? userData.shuffledOrder : userData.songs;
+
+loadSongs(getCurrentPlaylist());
 
 const playSong = (id, start = true) => {
   const song = userData.songs.find((song) => song.id === id);
@@ -200,19 +208,27 @@ const playSong = (id, start = true) => {
   highlightCurrentSong();
   setPlayButtonAccessibleText();
   audio.play();
+  setPlayingEl(true);
+  userData.paused = false;
 };
+
+const setPlayingEl = (bool) => {
+  playButton.querySelector("span").innerHTML = bool ? "pause" : "play_arrow"
+}
 
 const pauseSong = () => {
   userData.songCurrentTime = audio.currentTime;
   playButton.classList.remove("playing");
   audio.pause();
+  setPlayingEl(false);
+  userData.paused = true;
 };
 
-const getCurrentSongIndex = () => userData.songs.indexOf(userData.currentSong);
+const getCurrentSongIndex = () => getCurrentPlaylist().indexOf(userData.currentSong)
 
-const getNextSong = () => userData.songs[getCurrentSongIndex() + 1];
+const getNextSong = () => getCurrentPlaylist()[getCurrentSongIndex() + 1];
 
-const getPreviousSong = () => userData.songs[getCurrentSongIndex() - 1];
+const getPreviousSong = () => getCurrentPlaylist()[getCurrentSongIndex() - 1];
 
 const playPreviousSong = () => {
   if (userData.currentSong === null) return;
@@ -224,22 +240,37 @@ const playPreviousSong = () => {
   }
 };
 
-const playNextSong = () => {
+const nextSongHandler = () => {
   if (userData.currentSong === null) {
-    playSong(userData.songs[0].id);
-    return;
-  }
-  const nextSong = getNextSong();
-  if (nextSong) {
-    playSong(nextSong.id);
-  } else {
-    userData.currentSong = null;
-    userData.songCurrentTime = 0;
-    setPlayerDisplay();
+    playSong(getCurrentPlaylist()[0].id);
     highlightCurrentSong();
     setPlayButtonAccessibleText();
-    pauseSong();
+    return;
   }
+
+  const nextSong = getNextSong();
+
+  if (nextSong) {
+    playSong(userData.repeat === 2 ? userData.currentSong.id : nextSong.id);
+    highlightCurrentSong();
+    setPlayButtonAccessibleText();
+    return;
+  }
+
+  if (userData.repeat === 1) {
+    playSong(getCurrentPlaylist()[0].id);
+    highlightCurrentSong();
+    setPlayButtonAccessibleText();
+    return;
+  }
+
+  userData.currentSong = null;
+  userData.songCurrentTime = 0;
+  setPlayerDisplay();
+  highlightCurrentSong();
+  setPlayButtonAccessibleText();
+  pauseSong();
+
 };
 
 const setPlayerDisplay = () => {
@@ -254,7 +285,7 @@ const highlightCurrentSong = () => {
   const previousCurrentSong = document.querySelector('.playlist-song[aria-current="true"]');
   previousCurrentSong?.removeAttribute("aria-current");
   const songToHighlight = document.getElementById(
-    `song-${userData.currentSong?.id}`
+    `song-${getCurrentPlaylist()[getCurrentSongIndex()].id}`
   );
 
   songToHighlight?.setAttribute("aria-current", "true");
@@ -268,44 +299,113 @@ const setPlayButtonAccessibleText = () => {
 playButton.addEventListener("click", () => {
   if (userData.currentSong === null) {
     playSong(userData.songs[0].id);
-  } else {
+  }
+  else if (userData.paused) {
     playSong(userData.currentSong.id, false);
+  }
+  else {
+    pauseSong();
   }
 });
 
-const songs = document.querySelectorAll(".playlist-song");
+repeatBtn.addEventListener("click", setRepeatState);
 
-songs.forEach((song) => {
-  const id = song.getAttribute("id").slice(5);
-  const songBtn = song.querySelector("button");
-  songBtn.addEventListener("click", () => {
-    playSong(Number(id));
-  });
-});
+shuffleBtn.addEventListener("click", setShuffleState);
 
-pauseButton.addEventListener("click", pauseSong);
-
-nextButton.addEventListener("click", playNextSong);
+nextButton.addEventListener("click", nextSongHandler);
 
 previousButton.addEventListener("click", playPreviousSong);
 
-audio.addEventListener("ended", playNextSong);
+audio.addEventListener("ended", nextSongHandler);
 
-function loadSongs() {
+function loadSongs(arr) {
   playlistSongs.innerHTML = ""
 
-  for (let i = 0; i < allSongs.length; i++) {
+  for (let i = 0; i < arr.length; i++) {
     playlistSongs.innerHTML +=
       `
-        <li id="song-${i}" class="playlist-song">
+        <li id="song-${arr[i].id}" class="playlist-song">
           <button class="playlist-song-info" >
-            <span class="playlist-song-title">${allSongs[i].title}</span>
-            <span class="playlist-song-artist">${allSongs[i].artist}</span>
-            <span class="playlist-song-duration">${allSongs[i].duration}</span>
+            <span class="playlist-song-title">${arr[i].title}</span>
+            <span class="playlist-song-artist">${arr[i].artist}</span>
+            <span class="playlist-song-duration">${arr[i].duration}</span>
           </button>
         </li>
     `
 
     // add - <span class="playlist-song-album">${allSongs[i].album}</span>
   }
+
+  const songs = document.querySelectorAll(".playlist-song");
+
+  songs.forEach((song) => {
+    const id = song.getAttribute("id").slice(5);
+    const songBtn = song.querySelector("button");
+    songBtn.addEventListener("click", () => {
+      playSong(Number(id));
+    });
+  });
+}
+
+function setRepeatState() {
+
+  const repeatIcon = repeatBtn.querySelector("span");
+
+  switch (userData.repeat) {
+
+    case 0: {
+      userData.repeat = 1;
+      repeatIcon.classList.add("active-icon");
+      break;
+    }
+
+    case 1: {
+      userData.repeat = 2;
+      repeatIcon.innerHTML = "repeat_one";
+      break;
+    }
+
+    case 2: {
+      userData.repeat = 0;
+      repeatIcon.innerHTML = "repeat";
+      repeatIcon.classList.remove("active-icon");
+      break;
+    }
+
+    default: {
+      throw Error("Invalid repeat state")
+    }
+  }
+}
+
+function setShuffleState() {
+
+  const shuffleIcon = shuffleBtn.querySelector("span");
+
+  shuffleIcon.classList.toggle("active-icon");
+  userData.shuffle = !userData.shuffle;
+
+  userData.shuffledOrder = suffleSongs(allSongs);
+
+  loadSongs(getCurrentPlaylist());
+  highlightCurrentSong();
+  setPlayButtonAccessibleText();
+}
+
+function suffleSongs(arr) {
+
+  const shuffledArr = arr.slice();
+
+  let currentIndex = arr.length;
+
+  while (currentIndex != 0) {
+
+    let randomIndex = Math.floor(Math.random() * currentIndex);
+    currentIndex--;
+
+    [shuffledArr[currentIndex], shuffledArr[randomIndex]] = [
+      shuffledArr[randomIndex], shuffledArr[currentIndex]];
+  }
+
+  return shuffledArr;
 }
