@@ -4,35 +4,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-      href="https://fonts.googleapis.com/css2?family=Roboto+Mono&display=swap"
-      rel="stylesheet" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Lato&family=Roboto+Mono&display=swap"
-      rel="stylesheet" />
+      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap"
+      rel="stylesheet">
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=play_arrow,skip_previous,skip_next,pause,repeat,repeat_one,shuffle" />
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=play_arrow,skip_previous,skip_next,pause,repeat,repeat_one,shuffle,volume_up,volume_down,volume_off" />
     <title>
       Serasena's Songs
     </title>
   </head>
 
   <body>
-    <div class="container">
-      <div class="player">
-        <div class="player-bar">
-          <div class="parallel-lines">
-            <div></div>
-            <div></div>
-          </div>
-          <h1 class="fcc-title">Music</h1>
-          <div class="parallel-lines">
-            <div></div>
-            <div></div>
-          </div>
-        </div>
-        <div class="player-content">
+    <div class="playlist">
+      <div class="playlist-bar">
+        <h2 class="playlist-title" id="playlist">Playlist</h2>
+      </div>
+      <ul id="playlist-songs">
+      </ul>
+    </div>
+    <div class="player">
+      <div class="player-content">
+        <div class="player-item info">
           <div id="player-album-art">
             <img
               src="assets/imgs/img_artist-avatar.png"
@@ -43,50 +38,52 @@
               <p id="player-song-title"></p>
               <p id="player-song-artist"></p>
             </div>
-            <div class="player-buttons">
-              <button id="previous" class="previous" aria-label="Previous">
-                <span class="material-symbols-outlined">
-                  skip_previous
-                </span>
-              </button>
-              <button id="play" class="play" aria-label="Play">
-                <span class="material-symbols-outlined">
-                  play_arrow
-                </span>
-              </button>
-              <button id="next" class="next" aria-label="Next">
-                <span class="material-symbols-outlined">
-                  skip_next
-                </span>
-              </button>
-              <button id="repeat" class="repeat" aria-label="Repeat">
-                <span class="material-symbols-outlined">
-                  repeat
-                </span>
-              </button>
-              <button id="shuffle" class="shuffle" aria-label="Repeat">
-                <span class="material-symbols-outlined">
-                  shuffle
-                </span>
-              </button>
-            </div>
           </div>
         </div>
-      </div>
-      <div class="playlist">
-        <div class="playlist-bar">
-          <div class="parallel-lines">
-            <div></div>
-            <div></div>
+        <div class="player-item controls">
+          <div class="player-buttons">
+            <button id="shuffle" aria-label="Repeat">
+              <span class="material-symbols-outlined">
+                shuffle
+              </span>
+            </button>
+            <button id="previous" class="previous filled-icon"
+              aria-label="Previous">
+              <span class="material-symbols-outlined">
+                skip_previous
+              </span>
+            </button>
+            <button id="play" class="play filled-icon" aria-label="Play">
+              <span class="material-symbols-outlined">
+                play_arrow
+              </span>
+            </button>
+            <button id="next" class="next filled-icon" aria-label="Next">
+              <span class="material-symbols-outlined">
+                skip_next
+              </span>
+            </button>
+            <button id="repeat" class="repeat" aria-label="Repeat">
+              <span class="material-symbols-outlined">
+                repeat
+              </span>
+            </button>
           </div>
-          <h2 class="playlist-title" id="playlist">Playlist</h2>
-          <div class="parallel-lines">
-            <div></div>
-            <div></div>
+          <div class="player-progress">
+            <input id="progress" type="range" value="0" min="0" max="100"
+              step="0.1">
           </div>
         </div>
-        <ul id="playlist-songs">
-        </ul>
+        <div class="player-item other">
+          <div class="volume-container">
+            <button id="volume-btn" aria-label="Mute/Unmute">
+              <span id="volume-icon" class="icon material-symbols-outlined">
+              </span>
+            </button>
+            <input type="range" id="volume-bar" min="0" max="1" step="0.01"
+              value="0.5">
+          </div>
+        </div>
       </div>
     </div>
     <script src="script.js"></script>

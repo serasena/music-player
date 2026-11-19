@@ -3,6 +3,10 @@ const nextButton = document.getElementById("next");
 const previousButton = document.getElementById("previous");
 const repeatBtn = document.getElementById("repeat");
 const shuffleBtn = document.getElementById("shuffle");
+const volumeBar = document.getElementById("volume-bar");
+const volumeBtn = document.getElementById("volume-btn");
+const volumeIconEl = document.getElementById("volume-icon");
+const progressBar = document.getElementById("progress");
 
 const playlistSongs = document.getElementById("playlist-songs");
 const playingSong = document.getElementById("player-song-title");
@@ -189,9 +193,21 @@ const userData = {
   shuffle: false
 };
 
+const setVolumeIcon = () => {
+  const volume = volumeBar.value;
+
+  if (volume === 0)
+    return "volume_off";
+  else if (volume < 0.4)
+    return "volume_down";
+  else
+    return "volume_up";
+}
+
 const getCurrentPlaylist = () => userData.shuffle ? userData.shuffledOrder : userData.songs;
 
 loadSongs(getCurrentPlaylist());
+volumeIconEl.innerHTML = setVolumeIcon();
 
 const playSong = (id, start = true) => {
   const song = userData.songs.find((song) => song.id === id);
@@ -270,7 +286,7 @@ const nextSongHandler = () => {
   highlightCurrentSong();
   setPlayButtonAccessibleText();
   pauseSong();
-
+  setPlayingEl(false);
 };
 
 const setPlayerDisplay = () => {
@@ -315,6 +331,27 @@ shuffleBtn.addEventListener("click", setShuffleState);
 nextButton.addEventListener("click", nextSongHandler);
 
 previousButton.addEventListener("click", playPreviousSong);
+
+volumeBar.addEventListener("input", (e) => {
+
+  audio.volume = e.target.value;
+
+  if (!audio.muted) {
+    volumeIconEl.innerHTML = setVolumeIcon();
+  }
+})
+
+volumeBtn.addEventListener("click", (e) => muteHandler())
+
+audio.addEventListener('timeupdate', () => {
+  if (!audio.duration) return;
+  progressBar.value = (audio.currentTime / audio.duration) * 100;
+  // tempo.textContent = `${formatarTempo(audio.currentTime)} / ${formatarTempo(audio.duration)}`;
+});
+
+progressBar.addEventListener("input", (e) => {
+  audio.currentTime = e.target.value * audio.duration / 100;
+})
 
 audio.addEventListener("ended", nextSongHandler);
 
@@ -408,4 +445,10 @@ function suffleSongs(arr) {
   }
 
   return shuffledArr;
+}
+
+function muteHandler() {
+  audio.muted = !audio.muted;
+
+  volumeIconEl.innerHTML = audio.muted ? "volume_off" : setVolumeIcon();
 }
